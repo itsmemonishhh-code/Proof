@@ -17,42 +17,51 @@ only by moving to Next 16, which is out of scope here — track it separately wh
 
 ## Getting started
 
+### Supabase project
+
+A Supabase project is already provisioned for this app (`wqokalydotdlaoxzrdom`, region `ap-southeast-2`), with the
+full schema, Row-Level Security policies, and the `proof-media` storage bucket already applied directly against it
+(see `prisma/migrations/` and `prisma/rls.sql` — both are the checked-in source of truth and match what's live).
+You don't need to run `db:migrate` or `db:rls` for this project; they're there for spinning up a *new* Supabase
+project later, or for tracking future schema changes.
+
+To finish wiring it up, grab these from the [Supabase dashboard](https://supabase.com/dashboard/project/wqokalydotdlaoxzrdom) →
+**Project Settings**:
+
+- **API** → Project URL and the publishable key:
+  - `NEXT_PUBLIC_SUPABASE_URL=https://wqokalydotdlaoxzrdom.supabase.co`
+  - `NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_296y5G1i495f31E4RYG2uA_wjzMq-14`
+- **API** → the `service_role` secret key (never exposed via tooling — copy it yourself) → `SUPABASE_SERVICE_ROLE_KEY`
+- **Database** → Connection string, both variants:
+  - Transaction pooler (port 6543, for the app at runtime) → `DATABASE_URL`
+  - Direct connection (port 5432, for running migrations) → `DIRECT_URL`
+- **Authentication → Sign In / Providers → Email**: confirm Email/Password and Magic Link are both enabled, and
+  that email confirmation is **required** (this is Supabase's default for new projects, but worth checking).
+
 1. **Install dependencies**
 
    ```bash
    npm install
    ```
 
-2. **Create a Supabase project** at [supabase.com](https://supabase.com). Under Project Settings, grab:
-   - Project URL → `NEXT_PUBLIC_SUPABASE_URL`
-   - `anon` public key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `service_role` secret key → `SUPABASE_SERVICE_ROLE_KEY` (server-only, never expose to the client)
-   - Database connection strings (pooled + direct) → `DATABASE_URL` / `DIRECT_URL`
-
-   In Authentication → Email, enable Email/Password and Magic Link sign-in. Email confirmation should be **required**.
-
-3. **Create a Stripe account** (test mode) at [stripe.com](https://stripe.com). Create two recurring Prices (Pro,
+2. **Create a Stripe account** (test mode) at [stripe.com](https://stripe.com). Create two recurring Prices (Pro,
    Business) and grab the secret key, publishable key, and each Price ID. Set up a webhook endpoint pointing at
    `/api/webhooks/stripe` listening for `checkout.session.completed`, `customer.subscription.created`,
    `customer.subscription.updated`, `customer.subscription.deleted`, and `invoice.payment_failed`, then copy its
    signing secret.
 
-4. **Get an Anthropic API key** at [console.anthropic.com](https://console.anthropic.com).
+3. **Get an Anthropic API key** at [console.anthropic.com](https://console.anthropic.com).
 
-5. **Copy the env file and fill in real values**
+4. **Copy the env file and fill in real values** (Supabase URL/anon key above, plus the secrets you just gathered)
 
    ```bash
    cp .env.example .env
    ```
 
-6. **Run migrations and enable Row-Level Security**
+   Set the same variables in your Vercel project (**Settings → Environment Variables**) before deploying —
+   Vercel never reads your local `.env`.
 
-   ```bash
-   npm run db:migrate   # creates tables from prisma/schema.prisma
-   npm run db:rls        # applies prisma/rls.sql (defense-in-depth policies)
-   ```
-
-7. **(Optional) Seed demo data** — requires your Supabase env vars to already be set, since it creates a real demo
+5. **(Optional) Seed demo data** — requires your Supabase env vars to already be set, since it creates a real demo
    login via the Supabase Admin API:
 
    ```bash
@@ -60,7 +69,7 @@ only by moving to Next 16, which is out of scope here — track it separately wh
    # Log in with demo@proof.app / ProofDemo123!
    ```
 
-8. **Run the dev server**
+6. **Run the dev server**
 
    ```bash
    npm run dev
