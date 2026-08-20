@@ -1,0 +1,174 @@
+// Proof — Prisma schema
+// UUID primary keys, createdAt/updatedAt on every model, workspace-scoped
+// foreign keys so no query can cross workspace boundaries (enforced in
+// lib/auth + Postgres RLS as defense-in-depth).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  // Matches the Supabase auth.users.id for this user (set explicitly at
+  // creation, not left to the default) so RLS policies can key off auth.uid().
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  workspaces WorkspaceMember[]
+
+  @@map("users")
+}
+
+model Workspace {
+  id         String   @id @default(uuid())
+  name       String
+  slug       String   @unique
+  logoUrl    String?
+  brandColor String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  members      WorkspaceMember[]
+  campaigns    Campaign[]
+  testimonials Testimonial[]
+  widgets      Widget[]
+  insight      Insight?
+  subscription Subscription?
+
+  @@map("workspaces")
+}
+
+model WorkspaceMember {
+  id          String   @id @default(uuid())
+  userId      String
+  workspaceId String
+  role        String   @default("owner") // owner only in MVP; field exists for future roles
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("workspace_members")
+}
+
+model Campaign {
+  id           String   @id @default(uuid())
+  workspaceId  String
+  name         String
+  slug         String   @unique
+  description  String?
+  logoUrl      String?
+  brandColor   String?
+  // { rating: true, company: true, role: false, photo: true, video: true }
+  fieldsConfig Json     @default("{\"rating\":true,\"company\":true,\"role\":true,\"photo\":true,\"video\":true}")
+  thankYouTitle String?
+  thankYouMsg   String?
+  redirectUrl   String?
+  shareOnTwitter Boolean @default(false)
+  status       String   @default("active") // active | paused | deleted
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  workspace    Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  testimonials Testimonial[]
+
+  @@index([workspaceId])
+  @@map("campaigns")
+}
+
+model Testimonial {
+  id              String   @id @default(uuid())
+  workspaceId     String
+  campaignId      String
+  customerName    String
+  customerCompany String?
+  customerRole    String?
+  customerEmail   String?
+  rating          Int?
+  content         String?
+  photoUrl        String?
+  videoUrl        String?
+  consentGiven    Boolean  @default(false)
+  status          String   @default("pending") // pending | approved | rejected
+  submittedIp     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  campaign  Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, status])
+  @@index([campaignId])
+  @@map("testimonials")
+}
+
+model Insight {
+  id               String   @id @default(uuid())
+  workspaceId      String   @unique
+  sentiment        String?
+  strengths        Json?
+  features         Json?
+  keywords         Json?
+  problemsSolved   Json?
+  marketingPhrases Json?
+  basedOnCount     Int      @default(0)
+  generatedAt      DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("insights")
+}
+
+model Widget {
+  id          String   @id @default(uuid())
+  workspaceId String
+  name        String   @default("Untitled widget")
+  type        String // grid | carousel | single
+  // { campaignIds: string[] | "all", maxCount: number, theme: "light" | "dark" }
+  config      Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("widgets")
+}
+
+model Subscription {
+  id                   String    @id @default(uuid())
+  workspaceId          String    @unique
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  plan                 String    @default("free") // free | pro | business
+  status               String    @default("active") // active | past_due | canceled
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+// Postgres-backed sliding-window rate limiter so limits hold across
+// serverless instances without needing a separate Redis dependency.
+model RateLimitHit {
+  id        String   @id @default(uuid())
+  key       String // e.g. "submit:<campaignId>:<ip>" or "auth:<ip>"
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+  @@map("rate_limit_hits")
+}
