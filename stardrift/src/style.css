@@ -1,0 +1,470 @@
+:root {
+  --bg-navy: #0a0e24;
+  --bg-violet: #160f33;
+  --ink: #0b0f22;
+  --text: #f2f0ff;
+  --text-dim: #b9c0e6;
+  --turquoise: #2dd4c8;
+  --coral: #ff8a65;
+  --violet: #a78bfa;
+  --lavender: #c4b5fd;
+  --gold: #ffd166;
+  --mint: #7ee8c7;
+  --sky: #8be9ff;
+  --pink: #ffb0c8;
+  --panel-bg: rgba(14, 16, 40, 0.86);
+  --panel-border: rgba(196, 181, 253, 0.22);
+  --font-display: 'Baloo 2', ui-rounded, 'SF Pro Rounded', 'Segoe UI Rounded', 'Nunito', system-ui, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-navy);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  display: block;
+}
+
+#ui-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--font-body);
+}
+
+#ui-root button, #ui-root select, #ui-root input {
+  pointer-events: auto;
+  font-family: inherit;
+}
+
+/* ---------- Title screen ---------- */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  background: radial-gradient(ellipse at 50% 30%, rgba(167, 139, 250, 0.18), transparent 60%), var(--bg-navy);
+  animation: fadeIn 0.6s ease both;
+}
+
+.title-wrap {
+  text-align: center;
+  max-width: 420px;
+  padding: 24px;
+}
+
+.game-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.6rem, 10vw, 4rem);
+  letter-spacing: 0.06em;
+  margin: 0;
+  background: linear-gradient(120deg, var(--sky), var(--lavender), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 24px rgba(139, 233, 255, 0.35));
+}
+
+.game-subtitle {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text-dim);
+  margin: 4px 0 20px;
+  letter-spacing: 0.04em;
+}
+
+.tagline {
+  font-size: 0.95rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+  font-style: italic;
+  margin-bottom: 32px;
+}
+
+.btn-primary, .btn-secondary {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  border: none;
+  border-radius: 999px;
+  padding: 16px 36px;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+  min-height: 52px;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.btn-primary:active, .btn-secondary:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: linear-gradient(120deg, var(--turquoise), var(--sky));
+  color: #06141a;
+  box-shadow: 0 6px 24px rgba(45, 212, 200, 0.35);
+}
+
+.btn-secondary {
+  background: rgba(196, 181, 253, 0.12);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+}
+
+.btn-danger {
+  background: rgba(255, 138, 101, 0.14);
+  color: var(--coral);
+  border-color: rgba(255, 138, 101, 0.35);
+}
+
+/* ---------- Wisp caption / mission hint ---------- */
+.wisp-caption, .mission-hint {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: max(18px, env(safe-area-inset-top));
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 0.92rem;
+  color: var(--text-dim);
+  backdrop-filter: blur(10px);
+  animation: fadeIn 0.4s ease both;
+  max-width: min(86vw, 420px);
+  text-align: center;
+  pointer-events: none;
+}
+
+.mission-hint { top: max(64px, calc(env(safe-area-inset-top) + 46px)); }
+.mission-hint-type {
+  color: var(--gold);
+  font-weight: 700;
+  margin-right: 6px;
+}
+
+/* ---------- Contextual action button ---------- */
+.btn-contextual {
+  position: absolute;
+  left: 50%;
+  bottom: max(120px, calc(env(safe-area-inset-bottom) + 110px));
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 14px 28px;
+  border-radius: 999px;
+  border: none;
+  color: #1a1027;
+  background: linear-gradient(120deg, var(--lavender), var(--gold));
+  box-shadow: 0 8px 28px rgba(196, 181, 253, 0.4);
+  animation: floatPulse 2.4s ease-in-out infinite;
+}
+
+/* ---------- HUD ---------- */
+.hud {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  pointer-events: auto;
+}
+
+.hud-icon-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-bg);
+  color: var(--text);
+  font-size: 1.4rem;
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hud-icon-btn:active { transform: scale(0.94); }
+
+.scan-indicator { width: 40px; height: 40px; }
+.scan-indicator svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.scan-indicator circle {
+  fill: none;
+  stroke: var(--sky);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 107;
+  stroke-dashoffset: 107;
+  filter: drop-shadow(0 0 6px rgba(139, 233, 255, 0.8));
+}
+
+/* ---------- Discovery popup ---------- */
+.discovery-popup {
+  position: absolute;
+  left: 50%;
+  bottom: max(150px, calc(env(safe-area-inset-bottom) + 140px));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 20px;
+  padding: 14px 20px;
+  max-width: min(90vw, 380px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  animation: popIn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+.discovery-icon {
+  font-size: 2.1rem;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.4));
+  flex-shrink: 0;
+}
+
+.discovery-label {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.discovery-name {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 1px 0;
+}
+
+.discovery-category { font-size: 0.78rem; color: var(--text-dim); margin-bottom: 4px; }
+.discovery-lore { font-size: 0.82rem; color: var(--text-dim); font-style: italic; line-height: 1.35; }
+.discovery-echo { margin-top: 6px; font-size: 0.8rem; color: var(--sky); font-weight: 600; }
+
+/* ---------- Panels (Echo Chamber / Galaxy Map / Observatory / Settings) --- */
+.panel-screen {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  background: linear-gradient(180deg, rgba(10, 14, 36, 0.97), rgba(22, 15, 51, 0.98));
+  backdrop-filter: blur(6px);
+  padding: max(20px, env(safe-area-inset-top)) 20px 20px;
+  display: flex;
+  flex-direction: column;
+  animation: fadeIn 0.3s ease both;
+  overflow-y: auto;
+}
+
+.panel-screen-narrow { max-width: 420px; margin: 0 auto; width: 100%; }
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.panel-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  margin: 0;
+  background: linear-gradient(120deg, var(--sky), var(--lavender));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.btn-close {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.panel-subtitle { color: var(--text-dim); font-size: 0.9rem; margin: 4px 0 18px; }
+
+/* Echo Chamber */
+.echo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+}
+.echo-card {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 18px;
+  padding: 16px 14px;
+  text-align: center;
+  animation: floatSlow 4s ease-in-out infinite;
+}
+.echo-card .echo-icon { font-size: 1.8rem; margin-bottom: 6px; filter: drop-shadow(0 0 10px currentColor); }
+.echo-card .echo-name { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; margin-bottom: 2px; }
+.echo-card .echo-essence { font-size: 0.68rem; letter-spacing: 0.1em; color: var(--text-dim); margin-bottom: 8px; }
+.echo-card .echo-desc { font-size: 0.76rem; color: var(--text-dim); line-height: 1.35; margin-bottom: 10px; min-height: 34px; }
+.echo-card button {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  cursor: pointer;
+}
+.echo-empty { color: var(--text-dim); font-size: 0.9rem; text-align: center; margin-top: 40px; }
+.echo-combo-hint {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(196, 181, 253, 0.12);
+  border: 1px solid var(--panel-border);
+  font-size: 0.85rem;
+  color: var(--lavender);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.echo-combo-hint button {
+  font-family: var(--font-display);
+  font-weight: 700;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  background: linear-gradient(120deg, var(--lavender), var(--sky));
+  color: #1a1027;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Galaxy Map */
+.map-graph {
+  position: relative;
+  flex: 1;
+  min-height: 320px;
+}
+.map-node {
+  position: absolute;
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--panel-border);
+}
+.map-node.unlocked { background: radial-gradient(circle, rgba(255, 209, 102, 0.4), rgba(255, 209, 102, 0.05)); box-shadow: 0 0 30px rgba(255, 209, 102, 0.35); }
+.map-node.locked { background: rgba(255, 255, 255, 0.04); color: var(--text-dim); }
+.map-node-label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+  margin-top: 4px;
+}
+
+/* Observatory */
+.observatory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+}
+.observatory-card {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 14px 10px;
+  text-align: center;
+  font-size: 0.78rem;
+}
+.observatory-card.locked { opacity: 0.35; }
+.observatory-card .obs-icon { font-size: 1.6rem; display: block; margin-bottom: 6px; }
+.observatory-card .obs-name { font-weight: 700; }
+.observatory-card .obs-cat { color: var(--text-dim); font-size: 0.68rem; }
+
+/* Settings */
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--panel-border);
+  font-size: 0.95rem;
+}
+.settings-row select {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.settings-row input[type="checkbox"] { width: 22px; height: 22px; }
+
+/* ---------- Cinematic overlay ---------- */
+.cinematic-overlay {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+.cinematic-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--text);
+  text-shadow: 0 0 20px rgba(255, 209, 102, 0.6);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 1s ease;
+  pointer-events: none;
+  max-width: 80vw;
+}
+
+/* ---------- Animations ---------- */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn { from { opacity: 0; transform: translateX(-50%) translateY(16px) scale(0.94); } to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); } }
+@keyframes floatPulse { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-6px); } }
+@keyframes floatSlow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+@media (max-width: 420px) {
+  .hud-icon-btn { width: 50px; height: 50px; font-size: 1.25rem; }
+  .discovery-popup { max-width: 92vw; }
+}

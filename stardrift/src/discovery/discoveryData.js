@@ -1,0 +1,86 @@
+// DiscoveryDefinition table (spec section 39): a designer can add a new
+// discovery here -- name, category, echo reward, lore -- without touching
+// any gameplay code. `id` must match the id used by the world entity that
+// grants it.
+export const discoveryDefs = [
+  {
+    id: 'lumi_moth',
+    name: 'Lumi-Moth',
+    category: 'Creature',
+    icon: '✨',
+    echo: 'echo_curiosity',
+    lore: 'Tiny glimmers drawn to warmth. Where light goes, they follow.',
+  },
+  {
+    id: 'broken_beacon',
+    name: 'The Broken Beacon',
+    category: 'Artifact',
+    icon: '🗼',
+    echo: 'echo_light',
+    lore: 'Its light pattern was almost forgotten. Almost.',
+  },
+  {
+    id: 'lumi_moth_helped',
+    name: 'A Trusting Glow',
+    category: 'Interaction',
+    icon: '💛',
+    echo: 'echo_kindness',
+    lore: 'It dimmed, waiting to see if anyone would notice. You did.',
+  },
+  {
+    id: 'singing_coral',
+    name: 'Singing Coral',
+    category: 'Phenomenon',
+    icon: '🎐',
+    echo: 'echo_sound',
+    lore: 'A single note, held so long it grew crystal edges.',
+  },
+  {
+    id: 'coral_sprite',
+    name: 'Coral Sprite',
+    category: 'Creature',
+    icon: '🐚',
+    echo: null,
+    lore: 'Lives its whole life inside one glowing branch of coral.',
+  },
+  {
+    id: 'ancient_glyph',
+    name: 'Ancient Glyph',
+    category: 'Lore',
+    icon: '📜',
+    echo: null,
+    lore: 'A message left by a Keeper who came before you.',
+  },
+  {
+    id: 'hidden_star',
+    name: 'The Hidden Star',
+    category: 'Celestial',
+    icon: '⭐',
+    echo: null,
+    lore: 'It was never gone. It was only waiting to be asked.',
+  },
+  {
+    id: 'star_snail',
+    name: 'Star Snail',
+    category: 'Creature',
+    icon: '🐌',
+    echo: null,
+    lore: 'Carries a tiny, sleeping planet on its back.',
+  },
+  {
+    id: 'resonance_beacon',
+    name: 'Resonance Bloom',
+    category: 'Anomaly',
+    icon: '🌸',
+    echo: null,
+    lore: 'Light and sound remembered each other, and something new bloomed.',
+  },
+  {
+    id: 'heart_star',
+    name: 'The Heart Star',
+    category: 'Celestial',
+    icon: '💫',
+    echo: null,
+    lore: 'The Coral Expanse remembers how to shine.',
+  },
+];
