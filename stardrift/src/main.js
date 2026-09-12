@@ -13,6 +13,7 @@ import { EchoSystem } from './echo/EchoSystem.js';
 import { MissionSystem } from './missions/MissionSystem.js';
 import { StorySystem } from './story/StorySystem.js';
 import { SaveSystem } from './save/SaveSystem.js';
+import { CosmeticsSystem } from './cosmetics/CosmeticsSystem.js';
 import { UIManager } from './ui/UIManager.js';
 import { dist } from './utilities/math.js';
 
@@ -52,6 +53,7 @@ const echo = new EchoSystem(bus);
 const story = new StorySystem(bus);
 const missions = new MissionSystem(story);
 const save = new SaveSystem();
+const cosmetics = new CosmeticsSystem(bus, { discovery, echo, story });
 
 function screenToWorld(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
@@ -75,6 +77,7 @@ const ui = new UIManager({
   onObservatoryOpen: openObservatory,
   onPlant: handlePlantHiddenStar,
   onCombine: handleCombine,
+  onEquipCosmetic: (id) => { cosmetics.equip(id); renderObservatoryPanel(); },
   onResetSave: resetSave,
   onQualityChange: setQuality,
   onAudioToggle: (v) => { settings.audioEnabled = v; audio.setMuted(!v); },
@@ -135,6 +138,7 @@ function applySave(data) {
   discovery.restore(data.discoveries ?? []);
   echo.restore(data.echoes ?? []);
   story.restore(data.story ?? {});
+  cosmetics.restore(data.cosmetics ?? {});
 
   if (discovery.hasDiscovered('lumi_moth')) region.lumiMoth.discovered = true;
   if (discovery.hasDiscovered('lumi_moth_helped')) {
@@ -169,6 +173,7 @@ function currentSaveState() {
     discoveries: discovery.serialize(),
     echoes: echo.serialize(),
     story: story.serialize(),
+    cosmetics: cosmetics.serialize(),
   };
 }
 
@@ -316,8 +321,13 @@ function openGalaxyMap() {
   ui.openPanel('screen-map');
 }
 
-function openObservatory() {
+function renderObservatoryPanel() {
+  ui.renderCosmetics(cosmetics.all(), cosmetics.equipped);
   ui.renderObservatory(discovery.all());
+}
+
+function openObservatory() {
+  renderObservatoryPanel();
   ui.openPanel('screen-observatory');
 }
 
@@ -367,9 +377,12 @@ function updateContextualButton() {
 // Ship + companion rendering
 // ---------------------------------------------------------------------
 function renderShip(w2s, zoom) {
+  const trailColor = cosmetics.colorFor('trail');
+  const hullColor = cosmetics.colorFor('hull');
+
   for (const p of ship.trail) {
     const s = w2s(p.x, p.y);
-    drawGlowCircle(ctx, s.x, s.y, 3.5 * zoom * p.life, '#8be9ff', 0.35 * p.life, 14 * zoom);
+    drawGlowCircle(ctx, s.x, s.y, 3.5 * zoom * p.life, trailColor, 0.35 * p.life, 14 * zoom);
   }
 
   const s = w2s(ship.pos.x, ship.pos.y);
@@ -378,23 +391,24 @@ function renderShip(w2s, zoom) {
   ctx.rotate(ship.heading + Math.PI / 2);
 
   const flame = 6 + ship.engineGlow * 10;
-  drawGlowCircle(ctx, 0, (10 + flame * 0.5) * zoom, flame * 0.5 * zoom, '#8be9ff', 0.7 * (0.3 + ship.engineGlow), 20 * zoom);
+  drawGlowCircle(ctx, 0, (10 + flame * 0.5) * zoom, flame * 0.5 * zoom, trailColor, 0.7 * (0.3 + ship.engineGlow), 20 * zoom);
 
-  ctx.fillStyle = '#e9edff';
+  ctx.fillStyle = hullColor;
   ctx.beginPath();
   ctx.moveTo(0, -13 * zoom);
   ctx.quadraticCurveTo(11 * zoom, 6 * zoom, 0, 13 * zoom);
   ctx.quadraticCurveTo(-11 * zoom, 6 * zoom, 0, -13 * zoom);
   ctx.fill();
 
-  drawGlowCircle(ctx, 0, -1 * zoom, 4.5 * zoom, '#8be9ff', 0.95, 16 * zoom);
+  drawGlowCircle(ctx, 0, -1 * zoom, 4.5 * zoom, trailColor, 0.95, 16 * zoom);
   ctx.restore();
 }
 
 function renderWisp(w2s, zoom) {
   const s = w2s(wisp.pos.x, wisp.pos.y);
   const pulse = 1 + wisp.pulse * 0.6;
-  drawGlowCircle(ctx, s.x, s.y, 7 * zoom * pulse, wisp.color, 0.9, 22 * zoom * pulse);
+  const wispColor = cosmetics.colorFor('wisp');
+  drawGlowCircle(ctx, s.x, s.y, 7 * zoom * pulse, wispColor, 0.9, 22 * zoom * pulse);
   drawGlowCircle(ctx, s.x, s.y, 3 * zoom, '#ffffff', 0.8, 8 * zoom);
 }
 
@@ -482,4 +496,4 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // Exposed for manual QA / automated smoke testing in a browser console.
-window.__stardrift = { ship, region, story, discovery, echo, missions, camera, scanner, input, bus };
+window.__stardrift = { ship, region, story, discovery, echo, missions, camera, scanner, input, bus, cosmetics };

@@ -8,7 +8,12 @@ export class EchoSystem {
     this.bus = bus;
     this.defsById = new Map(echoDefs.map((d) => [d.id, d]));
     this.chamber = []; // { instanceId, defId, source }
+    this.everGranted = new Set(); // for cosmetic-unlock checks that must survive planting/combining
     this._nextId = 1;
+  }
+
+  everHad(defId) {
+    return this.everGranted.has(defId);
   }
 
   def(defId) {
@@ -20,6 +25,7 @@ export class EchoSystem {
     if (!def) return null;
     const instance = { instanceId: `echo_${this._nextId++}`, defId, source };
     this.chamber.push(instance);
+    this.everGranted.add(defId);
     this.bus.emit('echo:new', { def, instance });
     return instance;
   }
@@ -49,12 +55,20 @@ export class EchoSystem {
   }
 
   serialize() {
-    return this.chamber.map((e) => ({ defId: e.defId, source: e.source }));
+    return {
+      chamber: this.chamber.map((e) => ({ defId: e.defId, source: e.source })),
+      everGranted: Array.from(this.everGranted),
+    };
   }
 
-  restore(list = []) {
-    list.forEach((e) => {
+  restore(data = []) {
+    // Accept both the current { chamber, everGranted } shape and the older
+    // bare-array shape for backwards compatibility with existing saves.
+    const chamber = Array.isArray(data) ? data : data.chamber ?? [];
+    const everGranted = Array.isArray(data) ? chamber.map((e) => e.defId) : data.everGranted ?? [];
+    chamber.forEach((e) => {
       this.chamber.push({ instanceId: `echo_${this._nextId++}`, defId: e.defId, source: e.source });
     });
+    everGranted.forEach((id) => this.everGranted.add(id));
   }
 }

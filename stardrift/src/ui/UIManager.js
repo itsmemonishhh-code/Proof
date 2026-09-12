@@ -166,6 +166,32 @@ export class UIManager {
     });
   }
 
+  renderCosmetics(items, equipped) {
+    const grid = this._q('cosmetics-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    const slotLabels = { trail: 'Trail', hull: 'Hull', wisp: 'Wisp' };
+    ['trail', 'hull', 'wisp'].forEach((slot) => {
+      const row = document.createElement('div');
+      row.className = 'cosmetic-row';
+      row.innerHTML = `<div class="cosmetic-row-label">${slotLabels[slot]}</div>`;
+      const swatches = document.createElement('div');
+      swatches.className = 'cosmetic-swatches';
+      items.filter((d) => d.slot === slot).forEach((d) => {
+        const btn = document.createElement('button');
+        btn.className = `cosmetic-swatch ${d.id === equipped[slot] ? 'equipped' : ''} ${d.unlocked ? '' : 'locked'}`;
+        btn.style.setProperty('--swatch-color', d.color);
+        btn.title = d.unlocked ? d.name : `${d.name} (locked)`;
+        btn.innerHTML = d.unlocked ? `<span class="swatch-dot"></span>` : '🔒';
+        if (d.unlocked) btn.addEventListener('click', () => this.cb.onEquipCosmetic(d.id));
+        else btn.disabled = true;
+        swatches.appendChild(btn);
+      });
+      row.appendChild(swatches);
+      grid.appendChild(row);
+    });
+  }
+
   renderObservatory(items) {
     const grid = this._q('observatory-grid');
     grid.innerHTML = '';

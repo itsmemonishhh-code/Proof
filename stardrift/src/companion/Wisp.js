@@ -8,9 +8,7 @@ export class Wisp {
     this.pos = new Vec2(0, 0);
     this.bob = Math.random() * Math.PI * 2;
     this.pointTarget = null;
-    this.color = '#bfe8ff';
     this.pulse = 0;
-    this.stage = 1; // visual evolves with story progress
   }
 
   setPointTarget(pos) {

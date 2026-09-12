@@ -85,15 +85,20 @@ Observatory, Settings) is reachable from the four bottom HUD icons.
   icons and a soft mission hint, per spec section 27.
 - **Graphics quality setting** (High/Medium/Low) that trims the particle
   pool and disables canvas glow blur on Low, for lower-end devices.
+- **Ship cosmetics** — 9 purely-visual unlocks across three slots (trail,
+  hull, Wisp color), unlocked by progress (discovery count, having ever
+  held a specific Echo, lighting the Heart Star) and equipped from the
+  Observatory. None affect gameplay, per spec section 33
+  (`src/cosmetics/`).
 
 ## What's intentionally out of scope for this slice
 
 Per the brief's own instruction not to overbuild the prototype: only one
 region exists, the Paper Nebula / Choir / Hollow nodes on the Galaxy Map are
 placeholders (visually unlockable, not yet playable), there's no
-constellation-drawing UI, no cosmetics, and no daily/weekly content. The
-architecture (data-driven discoveries, Echoes, missions) is built so adding
-a second region is additive, not a rewrite.
+constellation-drawing UI, and no daily/weekly content. The architecture
+(data-driven discoveries, Echoes, missions, cosmetics) is built so adding a
+second region is additive, not a rewrite.
 
 ## Testing notes
 

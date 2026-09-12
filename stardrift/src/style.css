@@ -396,6 +396,68 @@ html, body {
   margin-top: 4px;
 }
 
+/* Cosmetics */
+.panel-section-title {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin: 6px 0 10px;
+}
+.cosmetics-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.cosmetic-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.cosmetic-row-label {
+  width: 44px;
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+.cosmetic-swatches {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cosmetic-swatch {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  padding: 0;
+}
+.cosmetic-swatch .swatch-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--swatch-color);
+  box-shadow: 0 0 12px var(--swatch-color);
+  display: block;
+}
+.cosmetic-swatch.equipped {
+  border-color: var(--swatch-color, var(--sky));
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+.cosmetic-swatch.locked {
+  opacity: 0.45;
+  cursor: default;
+}
+
 /* Observatory */
 .observatory-grid {
   display: grid;
